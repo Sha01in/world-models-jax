@@ -1,3 +1,9 @@
+"""Train a VAE on directory-chunked rollout .npz files (CarRacing-v3 / standard pipeline).
+
+For isolated, split-manifest VAE experiments with resumption and checksummed
+sidecar bundles (used in VizDoom vision experiments), see ``train_vae.py``.
+"""
+
 import jax
 import jax.numpy as jnp
 import equinox as eqx

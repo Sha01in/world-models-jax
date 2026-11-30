@@ -5,16 +5,14 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 import jax
 import jax.numpy as jnp
 import numpy as np
-import equinox as eqx
 import cma
 import glob
 import time
-import os
 import sys
 import argparse
-from src.rnn import MDNRNN
+from src.rnn import load_rnn
 from src.controller import get_action_linear, get_action_mlp
-from src.config import get_config
+from src.config import get_config, resolve_checkpoint_dir
 from src.jax_cma import CMA_ES
 
 # Settings (Defaults)
@@ -28,22 +26,50 @@ TEMP_END = 1.25
 NUM_GAUSSIANS = 5
 
 
-def load_rnn(rnn_path, config):
-    if not os.path.exists(rnn_path):
-        print(f"\n[ERROR] Checkpoint not found: {rnn_path}")
-        print("You must train the RNN before the Dreamer can run.")
-        print("Run: python train_rnn.py --env <env_name>\n")
-        sys.exit(1)
+def sample_es_perturbations(key, population_size, num_params):
+    """Sample antithetic Gaussian perturbations for any positive population size."""
+    if population_size < 1:
+        raise ValueError("population_size must be at least 1")
+    half_pop = population_size // 2
+    if half_pop == 0:
+        return jax.random.normal(key, (1, num_params))
+    if population_size % 2 == 0:
+        eps_half = jax.random.normal(key, (half_pop, num_params))
+        return jnp.concatenate([eps_half, -eps_half], axis=0)
+    half_key, extra_key = jax.random.split(key)
+    eps_half = jax.random.normal(half_key, (half_pop, num_params))
+    eps_extra = jax.random.normal(extra_key, (1, num_params))
+    return jnp.concatenate([eps_half, -eps_half, eps_extra], axis=0)
 
-    key = jax.random.PRNGKey(0)
-    model = MDNRNN(
-        latent_dim=config.latent_dim,
-        action_dim=config.action_dim,
-        hidden_size=config.hidden_size,
-        key=key,
-    )
-    model = eqx.tree_deserialise_leaves(rnn_path, model)
-    return model
+
+def evaluate_population_batches(
+    run_batch_fn,
+    candidates,
+    start_zs,
+    key,
+    temperature,
+    mini_batch_size=MINI_BATCH_SIZE,
+):
+    """Score every candidate in mini-batches, including small and trailing partial batches."""
+    population_size = len(candidates)
+    if population_size == 0:
+        return jnp.empty((0,), dtype=jnp.float32)
+    if mini_batch_size < 1:
+        raise ValueError("mini_batch_size must be at least 1")
+
+    batch_starts = range(0, population_size, mini_batch_size)
+    batch_keys = jax.random.split(key, len(batch_starts))
+    rewards_list = []
+
+    for batch_key, start_idx in zip(batch_keys, batch_starts):
+        end_idx = min(start_idx + mini_batch_size, population_size)
+        batch_cands = candidates[start_idx:end_idx]
+        batch_zs = start_zs[start_idx:end_idx]
+        batch_rewards = run_batch_fn(batch_cands, batch_zs, batch_key, temperature)
+        batch_rewards.block_until_ready()
+        rewards_list.append(batch_rewards)
+
+    return jnp.concatenate(rewards_list, axis=0)
 
 
 def load_initial_zs(data_dir):
@@ -173,10 +199,18 @@ def main():
         return evolve(args, config)
 
     # Paths
-    checkpoint_dir = os.path.join("checkpoints", env_name)
+    checkpoint_dir = resolve_checkpoint_dir(
+        env_name, args.checkpoint_dir, required_file="rnn.eqx"
+    )
     rnn_path = os.path.join(checkpoint_dir, "rnn.eqx")
     best_controller_path = os.path.join(checkpoint_dir, args.output)
-    data_dir = os.path.join("data/series", env_name)
+    data_dir = args.data_dir or os.path.join("data/series", env_name)
+
+    if not os.path.exists(rnn_path):
+        print(f"\n[ERROR] Checkpoint not found: {rnn_path}")
+        print("You must train the RNN before the Dreamer can run.")
+        print("Run: python train_rnn.py --env <env_name>\n")
+        sys.exit(1)
 
     # 1. Load Resources
     rnn = load_rnn(rnn_path, config)
@@ -295,13 +329,12 @@ def main():
         key = jax.random.PRNGKey(0)
         mu_params = jax.random.normal(key, (num_params,)) * 0.01  # Small init
 
-        # JIT the update step for maximum speed
         # JIT the update step (Tell)
         @jax.jit
         def es_update(mu, eps, rewards):
             # 4. Rank transformation
             ranks = jnp.argsort(jnp.argsort(rewards))  # 0 to N-1
-            centered_ranks = (ranks / (population_size - 1)) - 0.5
+            centered_ranks = (ranks / max(population_size - 1, 1)) - 0.5
 
             # 5. Update mu
             update = jnp.dot(centered_ranks, eps)
@@ -326,35 +359,19 @@ def main():
             start_zs = real_zs[rand_indices]
 
             # 1. Sample perturbations (Ask)
-            # We do this in Python or JIT? JIT is fine for sampling.
-            key, sample_key = jax.random.split(key)
-            half_pop = population_size // 2
-            eps = jax.random.normal(sample_key, (half_pop, num_params))
-            eps = jnp.concatenate([eps, -eps], axis=0)
+            key, sample_key, eval_key = jax.random.split(key, 3)
+            eps = sample_es_perturbations(sample_key, population_size, num_params)
             candidates = mu_params + sigma * eps
 
             # 2. Evaluate (Python Loop to avoid OOM)
-            rewards_list = []
-            num_batches = population_size // MINI_BATCH_SIZE
-
-            # Split keys for batches
-            batch_keys = jax.random.split(key, num_batches)
-
-            for i in range(num_batches):
-                start_idx = i * MINI_BATCH_SIZE
-                end_idx = (i + 1) * MINI_BATCH_SIZE
-
-                batch_cands = candidates[start_idx:end_idx]
-                batch_zs = start_zs[start_idx:end_idx]
-                batch_key = batch_keys[i]
-
-                batch_rewards = run_dream_batch(
-                    batch_cands, batch_zs, batch_key, current_temp
-                )
-                batch_rewards.block_until_ready()
-                rewards_list.append(batch_rewards)
-
-            rewards = jnp.concatenate(rewards_list)
+            rewards = evaluate_population_batches(
+                run_dream_batch,
+                candidates,
+                start_zs,
+                eval_key,
+                current_temp,
+                mini_batch_size=MINI_BATCH_SIZE,
+            )
 
             # 3. Update (Tell)
             mu_params = es_update(mu_params, eps, rewards)
@@ -368,7 +385,6 @@ def main():
                 f"Gen {gen + 1} | T={current_temp:.2f} | Best: {best:.1f} | Mean: {mean:.1f} | Time: {time.time() - start_time:.3f}s"
             )
 
-            # Save Best
             # Save Best
             best_idx = np.argmax(rewards_np)
             np.savez(
@@ -409,16 +425,23 @@ def main():
             # Convert list of solutions to JAX array
             candidates = jnp.array(solutions)
 
-            key, subkey = jax.random.split(key)
+            key, subkey, eval_key = jax.random.split(key, 3)
 
             # Sample random start states
             rand_indices = jax.random.randint(
-                subkey, (population_size,), 0, len(real_zs)
+                subkey, (len(candidates),), 0, len(real_zs)
             )
             start_zs = real_zs[rand_indices]
 
-            # Run Dream Batch
-            rewards = run_dream_batch(candidates, start_zs, subkey, current_temp)
+            # Run Dream Batches
+            rewards = evaluate_population_batches(
+                run_dream_batch,
+                candidates,
+                start_zs,
+                eval_key,
+                current_temp,
+                mini_batch_size=MINI_BATCH_SIZE,
+            )
 
             # 3. Tell (Update CMA)
             # CMA minimizes, so we pass negative rewards
@@ -461,7 +484,6 @@ def main():
         key, subkey = jax.random.split(key)
         state = strategy.init(subkey)
 
-        # JIT the entire generation loop
         # JIT the strategy methods separately
         ask_fn = jax.jit(strategy.ask)
         tell_fn = jax.jit(strategy.tell)
@@ -485,29 +507,14 @@ def main():
             candidates, new_state = ask_fn(state)
 
             # 2. Evaluate (Python Loop to avoid OOM)
-            rewards_list = []
-            num_batches = population_size // MINI_BATCH_SIZE
-
-            # Split keys for batches to ensure diversity
-            batch_keys = jax.random.split(new_state.key, num_batches)
-
-            for i in range(num_batches):
-                start_idx = i * MINI_BATCH_SIZE
-                end_idx = (i + 1) * MINI_BATCH_SIZE
-
-                batch_cands = candidates[start_idx:end_idx]
-                batch_zs = start_zs[start_idx:end_idx]
-                batch_key = batch_keys[i]
-
-                # run_dream_batch is already JITted
-                batch_rewards = run_dream_batch(
-                    batch_cands, batch_zs, batch_key, current_temp
-                )
-                # Block until ready to free memory?
-                batch_rewards.block_until_ready()
-                rewards_list.append(batch_rewards)
-
-            rewards = jnp.concatenate(rewards_list)
+            rewards = evaluate_population_batches(
+                run_dream_batch,
+                candidates,
+                start_zs,
+                new_state.key,
+                current_temp,
+                mini_batch_size=MINI_BATCH_SIZE,
+            )
 
             # 3. Tell
             # CMA minimizes, so pass negative rewards
@@ -529,6 +536,7 @@ def main():
                 params=candidates[best_idx],
                 score=best,
                 type=args.controller_type,
+                hidden_size=args.hidden_size,
             )
 
 

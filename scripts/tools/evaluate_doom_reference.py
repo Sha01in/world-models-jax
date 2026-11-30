@@ -12,15 +12,12 @@ from pathlib import Path
 import sys
 import time
 
-os.environ.setdefault("JAX_PLATFORMS", "cuda")
-os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+if __name__ == "__main__":
+    os.environ.setdefault("JAX_PLATFORMS", "cuda")
+    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import jax
-
-jax.config.update("jax_enable_x64", True)
-jax.config.update("jax_default_matmul_precision", "highest")
-
 import jax.numpy as jnp
 import numpy as np
 
@@ -28,6 +25,14 @@ from src.doom_evaluation import evaluate_parallel
 from src.doom_reference import checked_reference_arrays, load_author_models
 from src.doom_reference import make_reference_policy
 from src.doom_reference_env import make_reference_env
+
+
+def configure_reference_runtime():
+    """Configure FP64 and highest matmul precision for reference CLI runs."""
+    os.environ.setdefault("JAX_PLATFORMS", "cuda")
+    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    jax.config.update("jax_enable_x64", True)
+    jax.config.update("jax_default_matmul_precision", "highest")
 
 
 def digest(path):
@@ -102,10 +107,12 @@ def load_controller(path, reference_manifest):
         str(p): digest(p)
         for p in (path, Path(str(base) + ".json"), Path(str(base) + ".resume.json"))
     }
-    return jnp.asarray(params, dtype=jnp.float64), evidence, files
+    with jax.enable_x64(True):
+        return jnp.asarray(params, dtype=jnp.float64), evidence, files
 
 
 def main():
+    configure_reference_runtime()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference-dir", required=True)
     parser.add_argument("--asset-dir", required=True)

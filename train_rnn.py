@@ -8,7 +8,6 @@ import equinox as eqx
 import optax
 import numpy as np
 import glob
-import os
 import sys
 import argparse
 import random

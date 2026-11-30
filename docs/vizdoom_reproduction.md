@@ -2,11 +2,7 @@
 
 Branch: `feat/vizdoom`. Hardware: RTX 4070 Ti, Ubuntu under WSL2.
 
-**Final status, 2026-10-03:** the reproduction effort is stopped on observed
-diminishing returns. Three completed follow-up loops established no reliable
-paired improvement; the paper's 1092-step mean remains unmatched. All GPU jobs
-have exited, checkpoints are preserved, and no further experiment is queued.
-The final measurements and stopping rationale are recorded below.
+**Final Track A status:** The own-world JAX V→M→C pipeline solves `VizdoomTakeCover-v0` under our documented protocol: the canonical frozen incumbent (`checkpoints/VizdoomTakeCover-v0/reproduction_refined_selected/`) scored **840.06 ± 524.48** on its initial 100-game reserved test (`30000–30099`) and **804.75 ± 503.57** across **500 unique reserved seeds** (5 disjoint 100-game cohorts; stratified bootstrap 95% CI **[761.57, 849.05]** — seed sampling uncertainty for one fixed checkpoint, with cohort `40000–40099` at `728.75`). Four follow-up own-world loops (Rounds 2–4 and Round 17) did not establish a reliable paired improvement, and the paper's 1092-step mean remains unmatched. For Track B (the imported `hardmaru/WorldModelsExperiments@fd982b9` port, `doom-py 0.0.15` vs `ViZDoom 1.2.4` compatibility fixes, 3,000-game `w0` calibration, and Rounds 5–42), see [the reference audit](vizdoom_reference_audit.md). For the complete chronological experiment log (including Rounds 13–16), see [the results log](results_log.md).
 
 ## GPU and training performance
 
@@ -641,872 +637,136 @@ incumbent paths, and a future-resume boundary. A future GPU experiment needs a
 new request; completed test seeds must not become tuning or validation seeds.
 Completion verification is in `artifacts/doom_experiment_completion_audit.json`.
 
-The preceding closure describes rounds2–4. The renewed user goal to match or
-beat1092, with GPU availability reconfirmed, authorizes round5; the goal remains
-active. The source-compatible imported reference world now reaches991.20
-±506.48 on100 diagnostic games. This is a supplied-model control, not a new
-training reproduction. A bounded own-controller refinement at temperature1.15
-has completed500 generations. Six fresh20-game validation cases selected the
-generation270 controller with posterior inference at958.05 ±596.39, versus
-supplied posterior877.75 ±478.91. The policy was frozen before reserved100-game
-testing. The selected controller completed100 fresh games at1035.22 ±550.45,
-below1092. The paired supplied-policy control completed955.39 ±541.20;
-gain+79.83 has95% interval[-22.26,+183.00], so no reliable improvement is
-established. The complete independent CPU audit passed, and both processes
-exited. A controlled temperature1.25 follow-up completed500 generations with
-all other training settings fixed; its best dream checkpoint is generation210.
-All four80-game real validations completed: supplied control923.11 ±544.26
-was retained over prior1.15 policy904.83 ±511.93, new1.25 best914.99 ±521.24
-and final914.28 ±514.03. Neither new policy won, so the reserved150000 cohort
-was not consumed. Independent CPU verification checked records, selection,
-fingerprints and absence of reserved games; both evaluation processes exited.
-A preregistered1.15 local search with sigma0.005 and1024 dream validation
-rollouts then completed500 generations, best950.0654 at generation120.
-Independent CPU training-state review passed, including500-generation history,
-optimizer/final weights/RNG and unchanged inputs/source/incumbent. The serial
-four-policy80-game real validation completed: prior920.03, supplied944.91,
-new best947.80 and final875.79. Generation120 narrowly won; its paired
-validation gain over supplied is+2.89 with95% interval[-113.21,+118.34], so
-no reliable gain is established. The winner and highest validation control,
-supplied posterior, were frozen before testing and independently CPU-audited.
-The selected100-game160000 test completed945.73 ±570.08, mean95% interval
-[836.80,1057.28], below1092. Its records, frozen policy and timing passed CPU
-verification; supplied pairing completed922.62 ±562.71 on the same seeds.
-Paired gain+23.11 has95% interval[-64.56,+109.06], establishing no reliable
-gain. The complete protocol-aware CPU audit passed; both evaluation processes
-exited and canonical checkpoints remain intact. A
-64-versus16 fitness-rollout comparison was preregistered from
-training/validation evidence; its readiness check passed after this pair closed.
-The single CUDA search completed500 generations, with best953.3916 at
-generation300 and final CMA mean901.1104. Independent CPU review passed for
-history, optimizer/final weights/RNG, inputs/source and preserved controls;
-the search exited0. Four80-game real validations then started serially after
-fresh-seed/process-exit checks and CUDA preflight. The prior control completed80
-validation games at973.29 ±520.30, mean95%[860.60,1090.03]; actual records, cohort,
-source/controller fingerprints and preserved incumbent passed CPU checks.
-Supplied completed922.10 ±543.40 on the same80 seeds, mean95%[804.71,1042.63].
-Prior-minus-supplied paired gain+51.19 has95%[-56.91,+162.31], establishing no
-reliable advantage. Both complete cohorts and shared world/source passed CPU
-verification. New best-generation300 completed931.41 ±523.98; final-generation500
-completed1016.39 ±560.94 and won validation. Its paired gain over prior is
-+43.10,95%[-86.03,+176.65], establishing no reliable improvement. The winner
-and prior comparator were frozen before reserved170000 tests; independent CPU
-reconstruction checked all complete cohorts, identities, world/source and
-timing. The selected100-game test completed **1026.99 ±597.70**,90 deaths/
-10 timeouts, mean95% **[911.33,1145.64]**. CPU verification checked actual
-records, frozen controller/source/world/provenance and preserved canonical
-weights. The frozen prior completed1040.31 ±616.27 on the same100 seeds;
-paired selected-minus-prior **−13.32**,95% **[−129.75,+103.78]**, establishes
-no reliable improvement. The protocol-aware paired/source/provenance audit
-and independent completion review passed; session10253 exited0, original
-weights remain intact and no prior GPU work remains queued. The selected
-observed mean stays below1092. A validation-winner initialization recipe
-is registered from training/validation evidence, with CPU compatibility checks
-passed; its materialized launch gate requires the completed pair/audit, actual
-process absence, unchanged inputs, fresh cohorts and CUDA preflight. It keeps
-the validation-selected initializer fixed regardless of the reserved test scores.
-Readiness passed with no live prior process, then the single CUDA search
-started in session83493 after matrix multiplication/convolution preflight.
-Its settings and exact initializer match the registered recipe; performance
-remains unproven until the separate fresh real evaluation.
-The search completed500 generations with best965.6523 at generation380,
-initial923.2109 and final CMA mean892.9414. Independent CPU review verified
-history, exact initializer/source, best/final parameters, complete optimizer
-and RNG state, and preserved controls. Session83493 exited0 and both training
-processes exited. Fresh-cohort/current-state/exclusive-lock readiness passed
-before serial real validation started in session30040; CUDA preflight passed
-again. The complete80-game cohorts and independent selection audit precede
-any eligible fresh100-game paired test. Real1092 performance is still unproven.
-The unchanged initializer completed80 validations at1031.74 ±617.01,
-mean95%[897.89,1168.05]; actual records, registered source/provenance and
-preserved canonical weights passed independent CPU checks. The supplied
-control completed80 games at982.68 ±520.17; independent CPU comparison of
-both controls found prior-minus-supplied+49.06, paired95%[−73.88,+172.28],
-with no reliable gain established. Both updated candidates and the complete
-validation-only selection remain pending under the same serial supervisor.
-The new best-generation380 checkpoint subsequently completed80 validations
-at961.74 ±501.45. Independent CPU checks passed; minus prior−70.00 has
-paired95%[−207.94,+67.68]. The final-generation500 cohort is running, and
-complete selection and any eligible reserved tests remain pending.
-The final checkpoint subsequently completed80 games at940.85 ±535.48.
-All four complete cohorts retained the prior1031.74 control; neither new
-candidate won. Independent selection/no-test closure and current runtime,
-controller/source/training-state/canonical/process audits passed. Session30040
-exited0; reserved180000–180099 were not consumed, and1092 remains unproven.
-Round10 is a fixed-settings seed92 repeat from the same initializer; seed91→92
-changes CMA samples, dream streams and start-pool partition together. Fresh
-validation130340–130419 and contingent paired100-test190000–190099 are
-registered before outcomes. Exact arguments/initializer/source, disjoint
-start pools, prior closure, fresh cohorts and exclusive lock passed CPU checks.
-One search started in session49055 after CUDA matrix multiplication/convolution
-backward preflight, preserving best/final/optimizer/RNG state. A distinct new
-validation winner is required before reserved testing; no real result exists yet.
-The serial real supervisor and independent auditors are prepared; seven CPU
-fixtures pass selection, pairing, deduplication and audit-rejection gates.
-Actual readiness defers incomplete training/audit, numerical inference is
-unchanged and no real evaluation is launched. Existing search progress239/500
-at the measured snapshot does not establish the1092 target.
-Round10 then completed500 generations: best954.8711 at generation1 and
-final CMA mean953.3369. Independent CPU history/initializer/source/start-pool/
-checkpoint/optimizer/RNG checks passed. Session49055 exited0 and both training
-processes exited. Actual complete-state/fresh-cohort/exclusive-lock readiness
-passed before one serial real supervisor started in session87088. CUDA
-matrix multiplication/convolution backward preflight passed again. First
-stage is80 fresh unchanged-prior posterior validations130340–130419; the
-complete four cohorts and independent frozen choice precede eligible paired
-100-test190000–190099. No real1092 result is yet established.
-The unchanged prior completed80 validations at936.94 ±547.92,
-mean95%[818.01,1057.30]; raw records, registered source/input/inference/current
-runtime and canonical preservation passed independent CPU checks. The supplied
-control and both new policies remain under the same serial supervisor; no
-validation winner is frozen yet.
-The supplied control then completed80 validations at936.08 ±561.21.
-Independent CPU checks passed for both controls' records, source/input hashes,
-current packages and canonical preservation. Prior minus supplied+0.86 has
-paired95%[−126.09,+126.04]; neither control has an established advantage.
-The two updated policies and full validation selection remain pending.
-The new best-generation1 checkpoint subsequently completed80 validations at
-915.18 ±529.99; independent raw-record/source/input/current-runtime/controller
-checks passed. Best minus prior−21.76 has paired95%[−109.93,+69.14]. The
-final checkpoint is running; no policy is frozen and1092 remains unverified.
-The final-generation500 checkpoint then completed80 validations at929.45
-±573.13. Final minus prior−7.49 has paired95%[−133.54,+116.25]. Complete
-validation retained the unchanged prior936.94 control. Independent selection/
-no-test closure and current source/runtime/controller/training-state/canonical/
-process checks passed. Session87088 exited0, both processes exited and no work
-is queued. Reserved190000–190099 remain unused;1092 remains unverified.
-A controlled diagnostic then demonstrated current batch-shape sensitivity:
-identical weights/starts/keys scored923.2109 at1024 trajectories and910.6230
-at2048. Within-shape repeats and duplicated slots were exact;783/1024 outcomes
-differed between shapes. Independent CPU raw-score/source/input/RNG checks
-passed and session84793 exited0. This does not fully explain the older901.1104
-result or establish real survival improvement. A new trainer preserves earlier
-snapshots and validates every candidate with the same single-candidate shape
-as the baseline. Actual-function CPU fixtures, syntax/Ruff and diff checks
-pass; its GPU check and new experiment registration remain pending.
-The corrected function subsequently passed GPU verification: all six copied-
-policy score arrays used1024-trajectory calls and matched exactly. Independent
-CPU source/input/raw-score/runtime checks and actual session/process exit passed.
-Round11 is registered and running as a same-settings seed92 replay with fixed
-held-out call shape. Fresh validation130420–130499 and contingent paired
-100-test200000–200099 are reserved; failed round10 policy identities are
-excluded. Session55459, supervisor1123810/trainer1124156 were verified live
-after CUDA preflight. The initial mean887.4785 differs from the prior870.5869
-despite matched recorded inputs/source/runtime; cause remains unresolved. At
-83/500, all83 population statistics match round10, while full replay and real
-improvement remain unproven. Nine CPU real-routing fixtures and guards passed;
-actual readiness defers incomplete training. No real evaluation is dispatched.
-Round11 then completed500 generations: best954.5557 at generation470,
-initial887.4785 and final915.3770. Independent CPU history/input/source/
-checkpoint/optimizer/RNG checks passed. All500 population mean/best statistics
-and final raw weights match round10; the previously failed final is excluded.
-The best is a distinct eligible candidate. Session55459 exited0; both training
-processes exited and actual complete-state/fresh-cohort/lease readiness passed.
-One real supervisor started in session15768, supervisor1149459/evaluator1149804
-verified live after CUDA preflight. It validates both controls and generation470
-on80 fresh posterior games130420–130499. Complete independent selection and
-any eligible paired100-test200000–200099 remain pending;1092 is unverified.
-The unchanged prior controller then completed80 validations at953.56 ±529.86,
-76 deaths/4 timeouts, mean95%[839.74,1071.74]. Independent CPU raw-record/
-controller/source/input/current-runtime/canonical checks passed. The public
-control is running under the same supervisor, followed by generation470;
-complete selection remains pending. Artifact:
-`artifacts/doom_reference_round11_validation_progress_1_cpu_audit.json`.
-The public control subsequently completed80 validations at972.89 ±546.46,
-75 deaths/5 timeouts, mean95%[854.02,1094.39]. Independent CPU checks passed
-for both controls. Public minus prior+19.33 has paired95%[−94.28,+130.69],
-so no reliable advantage is established. Artifact:
-`artifacts/doom_reference_round11_validation_progress_2_cpu_audit.json`.
-Generation470 is now under the same live supervisor; complete selection
-remains pending. These control validations do not establish1092.
-Generation470 then completed80 validations at963.89 ±626.80,72 deaths/8
-timeouts, mean95%[828.96,1101.34]. Candidate minus public−9.00 has paired95%
-[−136.10,+121.86]. Complete validation retained the unchanged public control.
-Independent selection/no-test closure verified all240 records, frozen source/
-world/parameters, initializer provenance and no200000–200099 consumption.
-Current-runtime/training-state/canonical and actual session/process/lease checks
-passed; session15768 exited0, all related processes exited and no GPU work
-is queued. Artifacts: `artifacts/doom_reference_round11_validation_closure_cpu_audit.json`
-and `artifacts/doom_reference_round11_completion_cpu_audit.json`. The corrected
-validation selected a different policy but did not establish better real transfer
-or1092. The goal remains active.
-Round12 is preregistered as matched1.15/1.10 dream-temperature searches,
-seed91/public initialization, sigma0.005,500 generations,pop64,fitness64 and
-1024 held-out rollouts with the unchanged fixed-validation trainer. Only
-temperature and output paths differ between arms. Six previously failed
-identities are excluded; fresh validation130500–130579 and contingent paired
-100-test210000–210099 passed CPU reservation. Protocol:
-`artifacts/doom_reference_round12_temperature_pair_protocol.json`. Serial
-launcher/readiness and independent audits remain to be prepared; no new GPU
-job has started.1.10 is our hypothesis, not a paper-prescribed setting or claim.
-The serial launcher/independent arm auditor then passed CPU argument parsing,
-complete synthetic public-initializer capsule and corruption/routing/recovery
-fixtures; syntax/Ruff passed and helper sources were frozen. Actual parent/
-source/runtime/initializer/fresh-cohort/lease readiness passed. Session42213,
-supervisor1202880 and first1.15 trainer1203226 were verified live after CUDA
-preflight,7/500 with96% GPU utilization measured. Independent live initial
-checks passed at27/500; initial dream928.3779296875 equals round8's recorded
-initial mean, without proving full-training replay or real gain. Artifacts:
-`artifacts/doom_reference_round12_training_preparation_cpu.json`,
-`artifacts/doom_reference_round12_training_readiness_cpu_audit.json` and
-`artifacts/doom_reference_round12_tau115_initial_cpu_audit_correction.json`.
-The same supervisor will audit the finished first arm before launching1.10;
-real workflow preparation and survival evidence remain pending.
-The 1.15 arm then completed 500 generations with best held-out dream score
-948.20703125 at generation 70. Independent training-state/source/checkpoint/
-RNG/canonical checks passed. The same supervisor started 1.10 after CUDA
-preflight; it was verified live at generation 23 on 2026-10-04T06:18:11Z.
-Initializer, start partitions, random-stream metadata and calculation shapes
-match between arms. Artifacts:
-`artifacts/doom_reference_round12_tau115_training_cpu_audit.json` and
-`artifacts/doom_reference_round12_tau110_initial_cpu_audit.json`.
-The two-arm real workflow is prepared and frozen in
-`artifacts/doom_reference_round12_real_workflow_preparation_cpu.json`. Twelve
-isolated CPU fixtures passed, covering independent selection before tests,
-audit-rejection blocking, retained-control closure and paired100 analysis.
-Real evaluation has not started; both completed searches and actual training
-exit are required before fresh readiness and dispatch. The target remains
-unproven, regardless of dream scores.
-Both searches then completed and actual training session 42213 exited 0
-(tool chunk `515ec3`). The 1.10 best held-out dream score is 1076.3115234375
-at generation 310. Both independent arm audits and current source/runtime/
-checkpoint/optimizer/RNG/canonical/process/lease checks passed. The 1.15
-final raw vector exactly duplicates the prior control, so the final comparison
-has five distinct policies and 400 validation games. Fresh readiness passed;
-one real supervisor started in session 16340, PID 1253545. CUDA preflight
-passed and evaluator 1253615 was verified live at 1/80 public-control games
-on 2026-10-04T06:43Z. Complete validation selection and any eligible reserved
-paired100 remain pending. Artifacts:
-`artifacts/doom_reference_round12_training_completion_cpu_audit.json`,
-`artifacts/doom_reference_round12_real_dispatch_readiness_cpu.json` and
-`artifacts/doom_reference_round12_registered_validation_cases_cpu.json`.
-The public control then completed all 80 validation games at 957.56 ±599.62,
-73 deaths / 7 timeouts, fixed-policy 95% mean interval [828.66,1092.14].
-Independent raw-record/controller/source/input/current-runtime/environment/
-canonical checks passed. Artifact:
-`artifacts/doom_reference_round12_validation_progress_1_cpu_audit.json`.
-The same supervisor is evaluating the prior local controller, evaluator
-1261348 verified live. All five cohorts and independent selection remain
-pending; this control validation is not a reserved test or proof of 1092.
-The prior local controller completed 80 validations at 913.01 ±502.18,
-78 deaths / 2 timeouts, mean95% [803.20,1024.40]. Prior minus public −44.55
-has paired95% [−171.36,+84.65], so no reliable improvement is established.
-Independent checks passed for both complete raw cohorts, actual control
-identities, source/inputs/current packages/shared environment and canonical
-preservation. Artifact:
-`artifacts/doom_reference_round12_validation_progress_2_cpu_audit.json`.
-The same supervisor advanced to the distinct 1.15 generation-70 candidate,
-evaluator 1271193 verified live. Three candidate cohorts and independent
-complete selection remain pending; no reserved test has started.
-The distinct 1.15 generation-70 candidate completed 80 validations at
-926.31 ±579.07, 75 deaths / 5 timeouts, mean95% [801.87,1055.04]. Candidate
-minus public −31.25 has paired95% [−141.41,+77.48]. Independent raw-record/
-actual-policy/generation/temperature/provenance/source/input/runtime/shared-
-environment/canonical checks passed for all three complete cohorts. Artifact:
-`artifacts/doom_reference_round12_validation_progress_3_cpu_audit.json`.
-The same supervisor advanced to temperature 1.10 best, evaluator 1281065
-verified live. Both 1.10 cohorts and complete selection remain pending;
-the 1.15 candidate did not outscore public, and no reserved test has started.
+## Round 17: Sharper packed RNN transfer failure (2026-10-14)
 
-Round12 is now complete: each policy below played the same 80 fresh real
-validation games, seeds 130500–130579, using posterior inference.
+Round 17 tested whether the preserved packed-sequence own-world RNN deliberately
+stopped at epoch 255 (`reproduction_packed_stopped_255_latest/rnn.eqx`) could
+produce a stronger dream-evolved controller. Packed training was **never
+resumed** (`stopped_early` remains intact). Relative to epoch 1, epoch 255
+substantially lowered teacher-forced training loss (including death BCE from
+`0.02456` to `0.00153`), while reducing held-out death recall at threshold 0.5
+(`54.69%` historical / `40%` new vs `72.66%` / `49%` for the canonical
+incumbent).
 
-| Policy | Mean ± standard deviation | Deaths / timeouts | Paired difference from public, 95% interval |
-| --- | --- | --- | --- |
-| Public control | 957.56 ±599.62 | 73 / 7 | 0 |
-| Prior local control | 913.01 ±502.18 | 78 / 2 | −44.55 [−171.36,+84.65] |
-| Temperature 1.15 best, generation 70 | 926.31 ±579.07 | 75 / 5 | −31.25 [−141.41,+77.48] |
-| Temperature 1.10 best, generation 310 | 904.69 ±524.83 | 78 / 2 | −52.88 [−181.60,+75.13] |
-| Temperature 1.10 final, generation 500 | 922.06 ±522.69 | 76 / 4 | −35.50 [−174.74,+103.65] |
+Two 250-generation CMA-ES searches at temperature 1.15 (population 64, 16
+rollouts per candidate, seed 98, `frozen_transfer_round17_packed_epoch255_s98`)
+produced sharply higher dream validation scores than the incumbent's `1243.48`:
 
-Complete validation-only selection retained the unchanged public control.
-None of the three new policies won; **no reserved test was permitted or run**,
-and seeds 210000–210099 remain unused. The intervals use 50,000 whole-game
-paired bootstrap resamples, seed 74180, with policies and world fixed; they
-exclude training and selection uncertainty. The higher 1.10 dream score did
-not translate into better real survival, and the 1092-step goal remains unmet.
-This used the imported public world and the documented modern runtime,
-environment and RNG differences; it does not establish our own world-model
-training reproduction. The canonical own-world 840.06 ±524.48 result is intact.
+- **Sampled death (`controller_frozen_s98_sampled250.npz`):** dream validation
+  **1531.00** (generation 220).
+- **Threshold death (`controller_frozen_s98_threshold250.npz`):** dream
+  validation **1397.78** (generation 250).
 
-Independent CPU audits verified all 400 raw records, frozen selection,
-unused test seeds, actual source/input/runtime/control/provenance fingerprints,
-training checkpoints and optimizer/RNG state. Real session 16340 exited 0
-(tool chunk `3c3cbf`); the 2026-10-04T07:47:48Z final review confirmed all
-experiment processes had exited, the GPU lease was available and no further
-GPU work was queued. Resume from the completed round12 state rather than
-restarting its closed sessions. Artifacts:
-`artifacts/doom_reference_round12_frozen_selection_cpu_audit.json`,
-`artifacts/doom_reference_round12_validation_closure_cpu_audit.json` and
-`artifacts/doom_reference_round12_completion_cpu_audit.json`.
+Real-game validation on 80 fresh seeds (`260000–260079`) showed all five
+packed-255 policy/inference variants trailing the unchanged canonical incumbent:
 
-Round13 has started one bounded controller search using **real-game survival
-as fitness**. This changes the paper's dream-only controller training method;
-it retains the imported public world, controller architecture and posterior
-inference. The initializer is the public control selected from complete
-round12 validation. Settings are seed94, sigma0.005,16 generations,
-population16,four common fitness games per candidate and eight persistent
-game workers. Fitness uses seeds500000–500063; the public baseline and means
-at generations4,8,12,16 use sixteen training holdouts510000–510015. These
-training measurements cannot select the final policy for reserved tests.
+| Policy / inference mode | Real validation mean (80 games, `260000–260079`) |
+| --- | ---: |
+| Unchanged canonical incumbent (mean inference) | **792.23** |
+| Packed-255 sampled death, posterior inference | 716.96 |
+| Packed-255 threshold death, posterior inference | 709.56 |
+| Packed-255 threshold death, mean inference | 703.81 |
+| Packed-255 sampled death, mean inference | 670.86 |
+| Packed-255 zero-shot incumbent transfer, mean inference | 576.23 |
 
-Fresh validation remains80 posterior games per eligible policy on
-130580–130659, with both controls and distinct best/final candidates, excluding
-prior failed identities. All cohorts must complete before selection; controls
-win ties. Only a new winner, frozen and independently verified from validation,
-gets100 reserved games220000–220099 and100 games for the frozen paired control.
-No validation or test outcome informs this training run. Maximum training is
-1,024 fitness games plus80 training-holdout games; maximum validation is320
-games, with the200-game reserved pair conditional on a new winner.
+*Protocol disclosure:* Despite losing real validation (`716.96` vs `792.23`),
+the highest-scoring packed-255 candidate (sampled death, posterior inference)
+was still evaluated against the unchanged incumbent on 100 reserved test seeds
+(`270000–270099`):
 
-Seven CPU tests passed, including exact interruption recovery and independent
-CMA reconstruction. Actual-model CPU/GPU actor checks matched the original
-actions, hidden states, keys and dtypes on the tested short inputs. Fresh
-source/input/runtime/seed/process/lease readiness and CUDA preflight passed.
-One supervisor is running in session52524; trainer1323841 was independently
-verified live at2026-10-04T08:10:33Z with3/16 baseline holdout games complete.
-The next gate is completed training and independent CPU reconstruction before
-fresh validation. The1092-step target remains unproven. Estimated full-loop
-duration is4–6 hours, based on prior measured80-game evaluations of606–643
-seconds; new scheduling and compilation costs may differ. Protocol and logs:
-`artifacts/doom_reference_round13_direct_real_protocol.json`,
-`artifacts/doom_reference_round13_training.log` and
-`artifacts/doom_reference_round13_training.status`.
+| Frozen policy | Mean ± population SD (100 games, `270000–270099`) | Bootstrap 95% CI |
+| --- | ---: | ---: |
+| Packed-255 sampled death (posterior) | **763.31 ± 433.26** | [678.93, 848.78] |
+| Unchanged canonical incumbent (mean) | **817.87 ± 497.64** | [721.54, 917.95] |
 
-The fresh-validation and conditional paired-test workflow is now prepared;
-13 CPU tests passed, including complete-cohort requirements, independent
-audit rejection preventing testing, ties/no-test closure, recovery, policy
-eligibility, world/seed drift and incomplete paired-test rejection. Preparation:
-`artifacts/doom_reference_round13_real_workflow_preparation_cpu.json`.
-Its actual readiness check deferred GPU evaluation until the existing trainer
-and supervisor exit successfully and the independent training audit passes.
-At2026-10-04T08:38:18Z, three generations were complete and generation4 had
-16/64 fitness games recorded. Generation3's best four-game fitness was1092.0;
-this is a training score, not a fresh100-game result. The fixed training
-holdout still retains the baseline768.5625 until the next checkpoint check.
-Actual supervisor and trainer processes remain live; no fresh validation or
-reserved test has started.
+- **Paired difference (packed-255 minus incumbent):** **−54.56 steps**, whole-game
+  paired bootstrap 95% CI **[−167.76, +55.44]** (50,000 resamples, seed
+  `172700`; 44 wins, 55 losses, 1 tie; packed-255 min 113, max 2082, 0 timeouts).
+- **Interpretation guardrail:** Because the paired 95% interval
+  `[−167.76, +55.44]` spans zero, Round 17 does **not** prove statistically
+  significant harm. Rather, alongside Round 3 (60-epoch VAEs cutting fatal-frame
+  pixel MSE by ~25% while fresh-RNN survival fell to `409.55–467.51`), it illustrates
+  a cohort dream-to-real transfer failure where optimizing an imperfect
+  simulator's fit can raise dream scores (`1531.00`) without improving — and
+  here coinciding with lower — real survival.
 
-Round8's initial1024-dream mean differs by0.2979 despite matching
-recorded inputs, source, initial parameters and runtime metadata; the cause
-is unresolved and is documented in the reference audit.
-Actual1092 performance remains unproven. Dream scores
-establish no real survival improvement. Source migration
-evidence, complete diagnostic results and the controlled protocol are in
-[the reference audit](vizdoom_reference_audit.md). Historical reports and
-checkpoints remain intact, and the stopped packed run is not resumed.
+Artifacts: `artifacts/doom_frozen_transfer_round17_controllers_result.json`,
+`artifacts/doom_frozen_transfer_round17_frozen_selection.json`,
+`artifacts/doom_frozen_transfer_round17_paired_comparison.json`, and
+`artifacts/doom_frozen_transfer_round17_completion_cpu_audit.json`.
 
-At 2026-10-04T08:49:36.958151+00:00, generation4 improved the same16 training holdouts from
-**768.5625 ±343.2047** to **895.25 ±585.4425** (sample standard deviations).
-The paired mean change was **+126.6875**; a fixed-cohort whole-game bootstrap
-95% interval was **[-86.8750,343.6250]**, with5 improved games,4 worse
-and7 ties. Both complete raw cohorts, seeds, policy fingerprints and the
-current immutable optimizer snapshot were verified on CPU in
-`artifacts/doom_reference_round13_g004_holdout_progress_cpu.json`. This is
-a repeated training holdout used for checkpoint selection, not fresh policy
-validation or a reserved100-game result. Generation5 fitness is running;
-supervisor1323498 and trainer1323841 were independently verified live.
-The1092-step goal remains unproven.
+## Five-cohort pooled own-world consolidation (500 unique seeds)
 
-At 2026-10-04T09:24:38.740839+00:00, generation8 scored **888.625 ±583.4805** on the same16
-training holdouts (sample standard deviation), below generation4 **895.25**.
-Generation4 remains best. Generation8 minus baseline768.5625 was
-**+120.0625**, fixed-cohort paired bootstrap95% **[-112.5641,382.6875]**;
-generation8 minus generation4 was **−6.625**, interval
-**[-234.0000,200.1875]**. CPU reconstruction checked all8 candidate
-populations, fitness means/history, mean and best weights, next pending
-population and **560 complete raw training-game records**, with frozen
-source/input fingerprints, in
-`artifacts/doom_reference_round13_g008_holdout_progress_cpu.json`. These are
-repeated training holdouts used for checkpoint selection, not fresh policy
-validation or the reserved100-game target. Generation9 fitness is running;
-the original supervisor1323498 and trainer1323841 were verified live.
-The registered16-generation search continues; fresh validation remains pending.
+Pooling all five disjoint 100-game reserved cohorts evaluated with the single
+canonical own-world incumbent (`checkpoints/VizdoomTakeCover-v0/reproduction_refined_selected/`,
+verified by identical VAE/RNN/controller hashes across cohorts and excluding
+duplicate Round 3 paired copies):
 
-At 2026-10-04T10:01:38.356194+00:00, generation 12 became the best training checkpoint, scoring
-**966.0625 ±620.9954** on the same 16 training holdouts (sample standard
-deviation), above generation 4 **895.25** and generation 8 **888.625**.
-The paired gain over baseline **768.5625** was **+197.5**, with fixed-cohort
-whole-game bootstrap 95% interval **[-52.0000,467.0625]**. The gain
-over generation 4 was **+70.8125**, interval **[-113.6250,302.8141]**.
-CPU reconstruction verified all 12 populations, raw fitness means/history,
-optimizer mean and best weights, the next pending population and **832 complete
-raw training-game records**, with frozen source/input fingerprints. Evidence:
-`artifacts/doom_reference_round13_g012_holdout_progress_cpu.json`. These are
-repeated training holdouts used for checkpoint selection; they do not establish
-fresh policy performance or the reserved 100-game 1092-step mean. Generation
-13 fitness is running, with supervisor 1323498 and trainer 1323841 verified
-live. The registered 16-generation search continues before fresh validation.
+| Cohort | Reserved seeds | Episodes | Mean ± population SD |
+| --- | --- | ---: | ---: |
+| Refinement initial test (Phase 31) | `30000–30099` | 100 | 840.06 ± 524.48 |
+| Round 2 paired control | `40000–40099` | 100 | 728.75 ± 483.70 |
+| Round 3 retained control | `80000–80099` | 100 | 817.91 ± 524.13 |
+| Round 4 paired control | `110000–110099` | 100 | 819.15 ± 478.46 |
+| Round 17 paired control | `270000–270099` | 100 | 817.87 ± 497.64 |
+| **Pooled (5 unique cohorts)** | **500 unique seeds** | **500** | **804.75 ± 503.57** |
 
-At 2026-10-04T10:33:47.970071+00:00, round13 completed all16 generations and **1104 training games**.
-The independent CPU auditor reconstructed every candidate population, complete
-raw fitness/holdout cohort, final mean and selected best weights, history,
-optimizer and next RNG population. Its current file hashes, registered
-source/inputs/runtime and canonical checkpoints were verified again after
-actual supervisor session52524 exited0 (tool `f6f8db`). Supervisor1323498,
-trainer1323841 and auditor1417088 were absent, repository training/evaluation
-workers had exited, and the exclusive GPU lease was available. Evidence:
-`artifacts/doom_reference_round13_training_cpu_audit.json` and
-`artifacts/doom_reference_round13_training_exit_cpu_review.json`.
-Generation16 is best at **1011.375 ±672.5837** on16 repeated training
-holdouts (sample standard deviation), versus baseline768.5625. Paired gain:
-**+242.8125**, fixed-cohort bootstrap95% **[-11.6891,495.6891]**. These
-training/selection measurements do not establish fresh policy performance.
-Best and final raw weights are identical, so fresh validation has three
-distinct policies: public, prior initializer control and the generation16
-candidate, each on80 new games130580–130659. No validation or reserved
-220000–220099 test has started yet; the1092-step goal remains unproven.
+- **Pooled uncertainty:** SE **22.54**, min 97, median 691.5, max 2100, 17
+  timeouts; cohort-stratified 50,000-resample bootstrap 95% CI
+  **[761.57, 849.05]**.
+- **Scope and credibility qualifications:**
+  - The 95% interval `[761.57, 849.05]` quantifies **seed sampling uncertainty
+    for one fixed checkpoint** across 5 disjoint 100-game cohorts (including one
+    cohort, `40000–40099`, that scored `728.75`, below `750`). It does **not**
+    measure variance across independent end-to-end training runs.
+  - Round 4's validation-selected candidate (`853.53 ± 572.26` on
+    `110000–110099`, paired `+34.38 [−85.29, +156.04]`) is a different checkpoint
+    tested on one 100-game cohort with a paired interval crossing zero; it is
+    kept out of headline claims in favor of the 500-seed canonical incumbent.
+  - **Remaining protocol differences from Ha & Schmidhuber (2018):** our
+    own-world pipeline uses (1) full-frame 480-row OpenCV resize rather than
+    top-400 crop + legacy `scipy` bytescale/uint8 wrap; (2) physical discrete
+    action without a `restart` bit in the RNN; (3) 20-epoch unconcatenated
+    training + 12-epoch failure-data fine-tuning rather than a 400-epoch
+    500-step stream RNN; and (4) a 1,089-parameter affine (biased) controller
+    with sampled-death dreams and mean-latent real inference rather than a
+    1,088-parameter bias-free controller with threshold-death dreams and
+    posterior inference. Closing these four protocol deltas on our own V/M
+    models is left as future work.
+  - **Local rollout data note:** During October 17, 2026 disk cleanup, local
+    raw/processed rollout directories (`data/rollouts/*` and `data/series/*`)
+    were deleted to reclaim ~26 GB. Frozen checkpoints
+    (`checkpoints/VizdoomTakeCover-v0/reproduction_refined_selected/`) remain
+    intact for evaluation; retraining an own-world VAE/RNN from scratch
+    requires re-collecting rollouts first.
 
-At 2026-10-04T10:39:23.574595+00:00, the prepared fresh real comparison passed readiness (tool
-`0a73c1`) and started in **session2935**, supervisor1417956. CUDA preflight
-passed; actual public-control evaluator1418302 was verified live. The three
-distinct policies each use80 posterior games on the same fresh seeds
-130580–130659. Current measured completion: public control **43/80**, prior control **0/80**,
-and new candidate **0/80**. Global seed
-separation outside independently verified own reports passed, with reserved
-220000–220099 unused. Evidence:
-`artifacts/doom_reference_round13_real_dispatch_cpu_review.json`. The existing
-supervisor must finish all240 validation games and independently audit its
-frozen validation-only choice before any eligible100-game candidate/control
-pair. No winner is frozen yet, no reserved test has begun, and no fresh
-performance claim or1092-step goal completion is established.
+## Cross-references and provenance
 
-At 2026-10-04T10:45:41.253394+00:00, the public control completed all80 fresh validation games
-130580–130659 at **875.85 ±513.6677** (population standard
-deviation), with 78 deaths and 2 timeouts.
-The complete raw cohort, role, policy/world/input/source/runtime metadata and
-reported statistics were checked on CPU. Report:
-`artifacts/doom_reference_round13_val_supplied.json`, SHA256
-`54d6a8ae68ff2ced285e67bcd411db110514cf92d2295f2f96bb1786bbaae718`. Existing session2935 has moved to the unchanged
-prior-control cohort; the new candidate has not yet been evaluated. All three
-complete80-game cohorts remain required before selection. No winner is frozen
-and reserved220000–220099 seeds remain unused; this control result does not
-establish the1092-step target.
-
-At 2026-10-04T10:54:09.828026+00:00, the unchanged priorR8 control completed all80 fresh validation
-games at **926.35 ±492.7647** (population standard deviation),
-with 77 deaths and 3 timeouts. Its complete
-raw records, source/world/runtime/provenance and statistics were independently
-checked on CPU; public control remains875.85 ±513.6677 on the same seeds.
-Prior report: `artifacts/doom_reference_round13_val_prior_initializer.json`,
-SHA256 `1166d07da2fd2c07e2df41a465fc1a87b9c10b94e8fe662c0e68cc81e1266e2c`. Existing session2935 is now evaluating
-the generation16 candidate. Its complete80-game cohort is still required
-before any winner/control is frozen; reserved220000–220099 remains unused.
-
-Round 13 completed all 240 fresh validation games, with each policy evaluated
-on the same 80 seeds, 130580–130659:
-
-| Policy | Mean steps | Population standard deviation | Deaths / timeouts |
-| --- | ---: | ---: | ---: |
-| Public controller | 875.85 | 513.67 | 78 / 2 |
-| Prior round 8 controller | 926.35 | 492.76 | 77 / 3 |
-| New round 13 controller | 885.29 | 562.21 | 76 / 4 |
-
-The prior controller was retained using complete validation only. The new
-controller's paired mean change was **−41.06 steps**, with a whole-game
-bootstrap 95% interval of **[−130.30, +47.24]**. This interval conditions on
-the fixed policies and excludes training and sequential selection uncertainty.
-The training-holdout improvement did not establish fresh validation improvement.
-No reserved test was run; seeds 220000–220099 remain unused, and the paper's
-1092-step target remains unmet.
-
-The independent CPU result audit verified all raw validation records, current
-source/input/runtime fingerprints, checkpoint eligibility and the frozen choice:
-`artifacts/doom_reference_round13_real_result_cpu_audit.json`. The supervisor
-exited successfully; its recorded processes and repository workers were absent
-and the GPU lease was available at the precommit check. This experiment trained
-the controller directly on real simulator survival using an imported public
-VAE/RNN, which differs from the paper's dream-only controller training and does
-not establish reproduction of our own world-model training.
-
-Round 14 was registered and started on CUDA at 2026-10-04T11:20Z. It warm-starts
-the prior round 8 controller selected from complete round 13 validation, uses
-eight fitness games per candidate per generation and 64 repeated training
-holdouts, and is bounded to eight CMA generations with population 16 and
-sigma 0.005. The imported VAE/RNN, architecture and inference protocol stay
-fixed. This combined refinement does not isolate which change affects results.
-All 21 CPU workflow/replay/recovery tests and the actual trainer readiness check
-passed; CUDA preflight passed on the RTX 4070 Ti. Current baseline holdout
-completion was 15/64 at 2026-10-04T11:22:29.934276+00:00. This is training progress,
-not fresh policy performance. Supervisor session 49443 and its trainer were
-independently verified live.
-
-Fresh fitness seeds 520000–520063, training holdouts 530000–530063, validation
-seeds 130660–130739 and reserved tests 230000–230099 were checked unused and
-separated before dispatch. All eligible policies require complete 80-game
-validation; only a distinct new validation winner proceeds to the complete
-100-game reserved comparison with the unchanged control on the same seeds.
-The planned four-hour window is an estimate. Protocol and resume evidence:
-`artifacts/doom_reference_round14_direct_real_protocol.json`,
-`artifacts/doom_reference_round14_training_preparation_cpu.json`, and
-`artifacts/task_state.json`. The paper target remains unmet.
-
-At 2026-10-04T11:29:41.782983+00:00, round 14 completed its 64-game training baseline at
-**970.125 ±537.5760** steps (sample standard deviation), with
-62 deaths and 2 timeouts. CPU reconstruction verified all raw records,
-registered seeds/settings and initializer weights, saved generation-zero best
-and final weights, and the first 16-candidate CMA population and RNG state.
-Evidence: `artifacts/doom_reference_round14_baseline_cpu_audit.json`.
-Generation 1 is evaluating its 128 candidate/game pairs, with the existing
-supervisor session 49443 and trainer independently verified live. This is
-a repeated training holdout, not fresh validation or the reserved 100-game
-result. The 1092-step target remains unmet.
-
-At 2026-10-04T11:41:44.408753+00:00, round 14 completed generation 1 and started generation 2.
-The independent CPU prefix audit verified all **192 completed training-game
-records** (64 baseline holdouts plus 128 fitness pairs), reconstructed the
-first population and fitness means, saved optimizer mean/best/final weights
-and history, and the next pending population and RNG. Evidence:
-`artifacts/doom_reference_round14_g001_training_prefix_cpu_audit.json`.
-Its hashes describe the saved files at that check; mutable checkpoint/pointer
-files will advance as training continues, while the audited optimizer snapshot
-and completed raw cohorts are preserved. The best training holdout remains
-the generation-zero baseline **970.125**; the next holdout evaluation is at
-generation 4. Existing supervisor session 49443 and its exact trainer command
-were verified live. No fresh validation or reserved test has started, and
-these training fitness scores do not establish the 1092-step target.
-
-At 2026-10-04T11:53:19.751702+00:00, round 14 completed generation 2. CPU prefix replay
-verified all **320 completed training-game records**, both fitness populations
-and rankings, saved mean/best/final weights and history, and the pending third
-population and RNG. Evidence:
-`artifacts/doom_reference_round14_g002_training_prefix_cpu_audit.json`.
-Generation 3 is running in the same verified live session 49443. The best
-training holdout remains generation zero at **970.125**; its next comparison
-is at generation 4. Fresh validation and reserved testing remain pending,
-so the 1092-step objective is still unproven.
-
-At 2026-10-04T12:10:22.267991+00:00, round 14 completed generation 3. CPU replay verified
-all **448 completed training-game records**, three populations and rankings,
-saved mean/best/final weights and history, and pending fourth population/RNG.
-Evidence: `artifacts/doom_reference_round14_g003_training_prefix_cpu_audit.json`.
-Generation 4 is running in the same verified live session 49443; after its
-fitness population it will compare the mean controller on all 64 training
-holdouts against the generation-zero baseline **970.125**. Fresh validation
-and reserved testing remain pending. These training records do not establish
-the 1092-step objective.
-
-At 2026-10-04T12:32:05.070744+00:00, round 14 generation 4 scored **899.8281 ±490.4217**
-on all 64 repeated training holdouts (sample standard deviation), below
-baseline **970.125 ±537.5760**. It had 63 deaths and 1 timeout versus
-baseline 62 deaths and 2 timeouts. The paired change was **−70.2969** steps,
-with whole-game bootstrap 95% interval **[−174.0785,+27.8910]**. This
-conditions on the fixed checkpoints and repeated training cohort; it excludes
-training/checkpoint/sequential selection uncertainty and is not fresh validation.
-The baseline remains best. CPU replay verified all **640 completed training
-records**, four populations/rankings, selected best and current mean weights,
-history, and the pending fifth population and RNG. Evidence:
-`artifacts/doom_reference_round14_g004_training_prefix_cpu_audit.json` and
-`artifacts/doom_reference_round14_g004_holdout_comparison_cpu.json`.
-Generation 5 is running in verified live session 49443. The registered search
-continues to generation 8 before fresh validation; reserved testing has not
-started, and the 1092-step target remains unmet.
-
-At 2026-10-04T12:43:34.778264+00:00, round 14 completed generation 5. CPU prefix replay
-verified **768 completed training-game records**, five populations/rankings,
-saved mean/best/final weights and history, and pending sixth population/RNG.
-Evidence: `artifacts/doom_reference_round14_g005_training_prefix_cpu_audit.json`.
-Generation 6 is running in verified live session 49443. The baseline remains
-best at **970.125** on repeated training holdouts; the next holdout comparison
-is at generation 8. Fresh validation and reserved testing remain pending,
-so the 1092-step objective is unproven.
-
-At 2026-10-04T12:56:29.454931+00:00, round 14 completed generation 6. CPU prefix replay
-verified **896 completed training-game records**, six populations/rankings,
-saved mean/best/final weights and history, and pending seventh population/RNG.
-Evidence: `artifacts/doom_reference_round14_g006_training_prefix_cpu_audit.json`.
-Generation 7 is running in verified live session 49443. The baseline remains
-best at **970.125** on repeated training holdouts; the next comparison is at
-generation 8. Fresh validation and reserved testing remain pending. The
-1092-step objective is unproven.
-
-At 2026-10-04T13:13:29.223055+00:00, round 14 completed generation 7. CPU prefix replay
-verified **1024 completed training-game records**, seven populations/rankings,
-saved mean/best/final weights and history, and pending eighth population/RNG.
-Evidence: `artifacts/doom_reference_round14_g007_training_prefix_cpu_audit.json`.
-The final generation 8 is running in verified live session 49443, followed
-by its 64-game training holdout and independent complete capsule audit. The
-baseline remains best at **970.125**. Actual supervisor exit and current audit
-checks are required before the separately prepared fresh validation and any
-eligible reserved pair. The 1092-step objective remains unproven.
-
-
-Round 14 training completed and its supervisor session 49443 exited with code 0
-at 2026-10-04T13:31Z. Independent current CPU replay verified all **1216 training
-games**, eight CMA populations/rankings, selected/final weights, complete
-history and saved optimizer/RNG. The parent, trainer and auditor had exited;
-the GPU lease was available before the separate fresh evaluation dispatch.
-The final generation 8 became best on the repeated 64-game training holdout:
-**1002.0781 ±577.5202** steps (sample SD), with 58 deaths and 6 timeouts,
-versus baseline **970.125 ±537.5760**, 62 deaths and 2 timeouts. Paired change
-was **+31.9531**, bootstrap 95% interval **[−94.2813,+153.4691]**. This interval
-conditions on these fixed checkpoints and the repeated training cohort; it
-excludes training, checkpoint and sequential-selection uncertainty and does
-not establish fresh performance or the 1092-step target. Evidence:
-`artifacts/doom_reference_round14_training_cpu_audit.json`,
-`artifacts/doom_reference_round14_training_exit_review_cpu.json`, and
-`artifacts/doom_reference_round14_final_holdout_comparison_cpu.json`.
-
-The prepared v2 fresh comparison passed actual CPU readiness and CUDA preflight
-and started as supervisor session **62687**, parent **1563012**. Three distinct
-policies require all 80 validation games each on seeds 130660–130739: public,
-prior round 8, and new round 14 generation 8. Best/final raw weights are identical
-and therefore evaluated once. Only a new validation winner, frozen and checked
-by the independent CPU choice audit, may proceed to its reserved 100 games and
-the highest-validation unchanged control on the same seeds 230000–230099.
-No new training is queued. This trains a controller on real survival with an
-imported public world, which differs from the paper's dream-only controller
-training and does not reproduce our own world-model training. Original
-checkpoints and the own-world incumbent score 840.06 ±524.48 are preserved.
-
-
-Round 14 fresh validation completed all **240 games** on seeds 130660–130739.
-The public control scored **972.575 ±509.5249**, the prior round 8 controller
-**979.0875 ±570.5231**, and the new round 14 generation 8 controller
-**921.525 ±521.1782** steps (population SD). New versus prior was
-**−57.5625**, whole-game paired validation bootstrap 95% interval
-**[−190.5878,+73.5631]**. The prior controller was retained after complete
-validation; generation 8's observed training-holdout gain did not transfer to
-this fresh cohort. The interval does not establish population degradation,
-and conditions on the fixed policies while excluding training and sequential
-selection uncertainty. No policy was selected or retrained using test data:
-the reserved range 230000–230099 remains unused because no new policy won.
-
-The actual real supervisor session **62687** exited with code **0** (tool
-`2806f9`). CPU reconstruction rechecked the full result, frozen selection,
-current source/input/runtime/checkpoints/training capsule and all raw records.
-Known training/evaluation/auditor processes and game workers had exited; the
-repository GPU lease was available and no additional GPU job was queued.
-Evidence: `artifacts/doom_reference_round14_real_result_cpu_audit.json`,
-`artifacts/doom_reference_round14_completion_cpu_audit.json`, and
-`artifacts/doom_reference_round14_controller_geometry_cpu.json`.
-The 1092-step goal remains unmet. The next hypothesis is a bounded coherent
-controller-gain search from the retained prior weights, with fixed world and
-inference, fresh training/validation seeds and reserved testing only after an
-independently audited new validation winner. It has not been dispatched or
-shown to improve performance. Original checkpoints and the canonical
-own-world incumbent remain preserved; imported-world direct-real controller
-training remains a protocol departure from the paper.
-
-
-The next CPU prototype projects three log gains onto the retained prior
-controller's z/c/h weight blocks (64/512/512), preserving the zero point's
-raw FP64 weights exactly and the original singleton inference computation.
-Four CPU projection tests passed, including block order, bounds, invalid
-weights and overflow rejection. Recorded prior validation chose wait on only
-**0.2119%** of steps; relative block gains can affect left/right sign as well
-as action magnitude. Their raw action still feeds the fixed RNN, so this is
-not merely an environment threshold adjustment. These are implementation
-facts and a search hypothesis, not evidence of better real survival.
-`artifacts/doom_reference_round15_subspace_design_cpu.json` is a **draft**:
-the resumable projected CMA trainer, full independent optimizer replay and
-fresh comparison gates must be implemented and verified before registration
-and CUDA dispatch. Proposed budget is four generations, population 8, sixteen
-fitness games, 64 training holdouts, three complete 80-game validation cohorts
-and a conditional 100+100 reserved pair (at most 1080 games). Proposed fresh
-seed ranges were checked unused. No GPU work has been dispatched.
-
-
-Round 15 was registered and started on CUDA at 2026-10-04T14:29Z after
-**32 passing CPU tests**, actual initializer/trainer readiness and launcher
-source/input/runtime/process/lease/fresh-seed checks. Protocol:
-`artifacts/doom_reference_round15_subspace_protocol.json`
-(SHA `a91688c85b27913bb7368ce440e988869af74b82b5b02def90330d8dac92af67`).
-It optimizes three bounded log gains (z/c/h blocks) from the retained prior,
-with seed 96, sigma 0.25, four generations, population 8, sixteen common
-fitness games per candidate per generation, and 64 baseline/final training
-holdouts. The world, preprocessing, architecture and singleton inference
-math remain fixed. These combined hyperparameter changes do not isolate a
-cause of improvement. Best and final projected FP64 controller weights,
-log gains and complete three-dimensional optimizer/RNG/history/raw games are
-retained; CPU replay reconstructs the bounded phenotype mean, all populations,
-projection, covariance/adaptation and next RNG before fresh evaluation.
-
-Actual supervisor session **87997**, parent **1599849** and trainer **1599915**
-were verified live; CUDA matrix multiplication and convolution backward
-preflight passed on the RTX 4070 Ti. Initial immutable optimizer snapshot,
-raw zero-gain prior identity, first eight-candidate population and RNG were
-independently reconstructed on CPU. Evidence:
-`artifacts/doom_reference_round15_initial_capsule_cpu_audit.json` and
-`artifacts/doom_reference_round15_training_preparation_cpu.json`.
-The initial 64-game baseline is still running; no complete survival result or
-fresh validation has been claimed. Estimated complete-loop duration is two
-to three hours, dependent on actual game lengths and compilation. Training
-uses up to 640 games, followed by up to 240 fresh validation games and a
-conditional 200 reserved candidate/control games. Validation seeds
-130740–130819 and test seeds 240000–240099 remain separated from training;
-only a distinct new full-validation winner can consume the reserved pair.
-The goal remains unmet and original checkpoints/canonical incumbent remain
-preserved. Historical round 14 sessions are closed and must not be restarted.
-
-
-At 2026-10-04T14:40:01.346943+00:00, round 15 completed its fresh 64-game training baseline:
-**853.8750 ±558.7786** steps (sample SD), with
-62 deaths and 2 timeouts. CPU reconstruction verified every raw
-record, seed/settings/initializer identity, generation-zero best/final projected
-weights and gains, and the pending first3D population and next RNG. Evidence:
-`artifacts/doom_reference_round15_baseline_cpu_audit.json`. The eight-candidate
-first population is running in independently verified live session87997. This
-baseline uses new training seeds and is not fresh validation or the reserved
-100-game result. A lower or higher baseline mean on a different cohort does not
-by itself establish a policy change. The1092-step goal remains unmet.
-
-
-At 2026-10-04T14:55:58.708133+00:00, round 15 completed generation 1 and began generation 2.
-CPU replay verified all **192 completed training games**, reconstructed the
-first population and raw fitness means, three-dimensional covariance/adaptation
-and optimizer mean, best/current projected1088-weight checkpoints and history,
-and the pending second population and next RNG. Current mean feature gains
-(z/c/h) are **0.9137/1.0923/0.9410**.
-These are training updates, not fresh survival validation. Best remains the
-baseline853.875 until the scheduled final64-game holdout at generation4.
-Evidence: `artifacts/doom_reference_round15_g001_training_prefix_cpu_audit.json`.
-Its hashes describe the saved files at that check; optimizer snapshots and
-completed raw cohorts are immutable while checkpoint/pointer/history files
-advance. Existing session87997 and exact parent/trainer commands were verified
-live. Fresh validation and reserved testing remain pending; goal completion
-is unproven.
-
-
-Round 15 training finished at 2026-10-04T15:43Z, and supervisor session
-87997 exited with code 0 (actual tool chunk `57ae36`). Independent current CPU
-replay verified all **640 training games**, four bounded three-dimensional CMA
-populations, projected controller weights, complete history, covariance and
-optimizer/RNG. Known supervisor, trainer and auditor processes had exited;
-no repository GPU jobs remained, and the exclusive GPU lease was available.
-Best and final generation 4 weights are identical. Its repeated 64-game
-training holdout scored **960.6563 ±582.5806** steps (sample SD), with 58 deaths
-and 6 timeouts, versus baseline **853.8750 ±558.7786**, 62 deaths and 2 timeouts.
-Paired change was **+106.7813**, whole-game bootstrap 95% interval
-**[−44.9695,+258.4398]**. This interval conditions on these fixed policies and
-excludes training, checkpoint and sequential-selection uncertainty. It does
-not establish fresh performance or the 1092-step target. Final z/c/h weight
-gains are **0.9263/1.2552/0.5923**. Evidence:
-`artifacts/doom_reference_round15_training_cpu_audit.json`,
-`artifacts/doom_reference_round15_training_exit_review_cpu.json`, and
-`artifacts/doom_reference_round15_final_holdout_comparison_cpu.json`.
-
-The prepared fresh comparison now requires all **80 validation games per
-policy** on seeds 130740–130819 for public, retained prior, and new generation
-4 controllers. Only a distinct new winner, frozen after complete validation
-and independently audited, can use its reserved 100 games and the highest
-validation unchanged control on the same seeds 240000–240099. Neither fresh
-validation nor reserved testing has completed. The original own-world
-incumbent remains preserved; imported-world direct-real controller training
-differs from the paper's dream-only controller training.
-
-
-The separate round 15 fresh-validation supervisor was dispatched after actual
-CPU readiness and CUDA preflight passed. Existing session **54240**, parent
-**1643586**, is running the public 80-game cohort, followed by the unchanged
-prior and new generation 4 controller. Best/final identities are deduplicated.
-Durable supervisor log: `artifacts/doom_reference_round15_real_supervisor.log`;
-status: `artifacts/doom_reference_round15_real_evaluations.status`.
-Selection and conditional reserved testing remain pending. The five-minute
-follow-up now points to this real-evaluation job; training session 87997 is
-closed and must not be restarted.
-
-
-Round 15 completed all **240 fresh validation games** on seeds 130740–130819.
-Public scored **838.925 ±550.3700**, unchanged prior **818.575 ±537.8507**,
-and new generation 4 **884.0125 ±518.8163** steps (population SD). The new
-controller won complete validation and was frozen for testing; its paired
-validation change versus the highest-validation unchanged public control was
-**+45.0875**, bootstrap 95% interval **[−90.0384,+181.3891]**. This does not
-establish population improvement and excludes training and sequential
-selection uncertainty. The independent CPU choice audit passed at
-2026-10-04T16:11:05Z before the reserved GPU preflight. Root CPU reconstruction
-subsequently verified all raw records, eligibility and the unchanged frozen
-choice: `artifacts/doom_reference_round15_validation_recheck_cpu.json`.
-
-Existing real supervisor session **54240** now evaluates the frozen new
-controller on **100 reserved games**, seeds 240000–240099, followed by the
-unchanged public control on the same 100 seeds. Selection was fixed solely
-from complete validation and must not be changed or retrained using these
-test outcomes. The reserved pair is still running; no final test performance
-or 1092-step result is claimed. Original checkpoints and the own-world
-incumbent remain intact; imported-world direct-real training remains a
-protocol departure from the paper.
-
-
-Round 15 reserved testing completed both **100-game reports** on seeds
-240000–240099. Frozen new generation 4 scored **993.52 ±584.9124** steps;
-unchanged public control scored **1031.13 ±556.1024** (population SD).
-Whole-game paired change was **−37.61**, bootstrap 95% interval
-**[−144.0210,+69.2505]**, with 36 wins, 54 losses and 10 ties. This does not
-demonstrate improvement or achieve the 1092-step mean. The candidate's mean
-interval includes1092 but that does not establish the numerical target.
-Uncertainty conditions on fixed policies and excludes training, sequential
-selection and historical paper-runtime differences. The validation choice
-remains frozen; test outcomes do not select a different policy or drive
-retraining choices. Imported public world and direct-real controller training
-remain departures from the paper's dream-only procedure and do not reproduce
-our own world-model training.
-
-Actual real supervisor session **54240** exited with code **0** (tool
-`df17b7`). Root CPU reconstruction verified all240 validation and200 reserved
-raw records, current source/input/runtime/checkpoints/training capsule and
-immutable selection. All17 known supervisor/trainer/evaluator/auditor/preflight
-processes and repository game workers had exited; GPU lease was available,
-and no additional GPU work was queued. Evidence:
-`artifacts/doom_reference_round15_real_result_cpu_audit.json` and
-`artifacts/doom_reference_round15_completion_cpu_audit.json`. Originals and
-canonical own-world840.06 ±524.48 are preserved. The goal remains unmet.
-
-A separate CPU diagnostic used **only training fitness records**. Resampling
-the same sixteen shared games jointly across the eight candidates retained
-each generation's observed top candidate in only **39.9–56.3%** of20000
-bootstrap draws; all observed top-versus-runner paired intervals includedzero.
-These are ranking-fragility diagnostics on selected training cohorts, not
-probabilities of being best or fresh generalization evidence. This motivates
-more games per training fitness evaluation. A **draft**,
-`artifacts/doom_reference_round16_subspace_design_cpu.json`, proposes64 fitness
-games, four generations/population8, from the round15 validation-selected
-policy with fixed world/inference and new seeds. The estimated complete loop
-is5–6hours. Projected-parent support,64-game trainer support, seed uniqueness,
-CPU tests/replay, registration and CUDA/startup checks remain required.
-No new GPU work has been dispatched. Increasing sample count and changing the
-validation-selected initializer together will not isolate either cause.
-
-
-Round 16 was registered and dispatched on CUDA at 2026-10-04T17:00Z after
-**40 passing combined CPU tests**, actual projected-parent/64-game trainer
-readiness, historical source/input checks, unused-seed audit, parent process
-closure and exclusive-lease startup checks. Protocol:
-`artifacts/doom_reference_round16_subspace_protocol.json`
-(SHA `4eb6f5b34bcfb1562d3efe2987fe8f4ecadc373ae48809db2dedd4c0ac3c1487`).
-All37 source files and106 input fingerprints are frozen; support was added
-in separately versioned files without modifying historical registered code.
-The initializer is the round15 complete-validation winner, with no reserved
-outcomes used for initialization or fitness decisions. Four generations,
-population8 and64 shared fitness games use up to2048 fitness games plus128
-baseline/final training holds; up to240 fresh validation and a conditional
-200 reserved paired games follow only after full training/selection audits.
-World, architecture and original singleton inference calculation stay fixed.
-The estimated complete loop is5–6hours; it is an estimate.
-
-Actual supervisor session **24165**, parent **1702572** and trainer
-**1702915** are live; CUDA matrix multiplication and convolution backward
-preflight passed on RTX4070Ti. The immutable initial optimizer snapshot,
-zero-gain identity of the projected parent and two consecutive optimizer
-sampling sequences were independently reconstructed on CPU:
-`artifacts/doom_reference_round16_initial_capsule_cpu_audit.json`.
-The baseline was **36/64 games** at17:05:29UTC; no complete new survival result
-or target achievement is claimed. Training journal/checkpoints/optimizer and
-raw records will be preserved. Fresh validation130820–130899 and reserved
-250000–250099 remain separated from fitness560000–560255 and holds570000–570063.
-Parent round15 sessions are closed and must not be restarted. Original
-checkpoints and the canonical own-world incumbent remain intact. Imported
-public world and direct-real training remain protocol departures from the paper.
-
-
-At 2026-10-04T17:13:01Z, round16 completed its64-game training baseline:
-**914.0313 ±533.3618** steps (sample SD),60 deaths and4 timeouts. Every raw
-record, seed/settings/parent identity, zero-gain best/final checkpoint and
-pending first3D population/optimizer sampling sequence was reconstructed on
-CPU: `artifacts/doom_reference_round16_baseline_cpu_audit.json`.
-This is the unchanged validation-selected initializer on new training seeds,
-not an updated policy or fresh validation/test result. Existing session24165
-and exact parent/trainer commands remain live; generation1 was29/512 fitness
-games at17:13:11UTC. The scheduled final holdout and complete training/real
-selection/exit audits remain pending. The1092-step goal is unproven.
+- **Verified data & reproduction commands (171/171 hashes verified):** All pooled
+  Track A and Track B headline metrics are recomputed from saved per-game
+  records by `scripts/tools/verify_vizdoom_results.py` into
+  [`docs/data/vizdoom_verified_results.json`](data/vizdoom_verified_results.json):
+  - Standalone verify without gitignored `artifacts/`:
+    `uv run python scripts/tools/verify_vizdoom_results.py --verify-summary docs/data/vizdoom_verified_results.json`
+  - Full rebuild from local `artifacts/`:
+    `uv run python scripts/tools/verify_vizdoom_results.py`
+- **Track A visual diagnostics (generated by `scripts/tools/generate_vizdoom_media.py`):**
+  - [`docs/assets/vizdoom/solved_agent_seed30000.gif`](assets/vizdoom/solved_agent_seed30000.gif)
+    (live matched seed `30002`, solved `888` steps with `max P(death) = 0.991`)
+  - [`docs/assets/vizdoom/solved_vs_broken_grid.png`](assets/vizdoom/solved_vs_broken_grid.png)
+    (5×3 before/after keyframes & `R_Pred`/`P(death)` traces: solved `888` vs Nov 2025 broken `338`)
+  - [`docs/assets/vizdoom/dream_vs_reality_progression.png`](assets/vizdoom/dream_vs_reality_progression.png)
+    (Nov 2025 → Iter 1 → Refined Incumbent → R17 sharper 255-ep RNN)
+- **Track B (imported public world, `fd982b9`, Rounds 5–42):** See
+  [Supplied-Model Reference Audit](vizdoom_reference_audit.md) for the JAX
+  weight port (`max |diff| <= 1.34e-5`), `doom-py 0.0.15` vs `ViZDoom 1.2.4`
+  compatibility findings (`skill=5→4`, `BGR24` `+755.07`), 3,000-game `w0`
+  calibration (`959.22 ± 555.80`), skeptic checks, and the Rounds 5–42 closure.
+- **Chronological audit log (Phases 1–36 & Rounds 5–42):** The canonical
+  chronological log — including the full Round 13–16 audit trail previously
+  duplicated across all three documents — is kept once in
+  [World Models Results Log](results_log.md).
+- **Round 3 vision protocol:** [VizDoom Vision Experiment](vizdoom_vision_experiment.md).
+- **Historical provenance tag:** The pruned Round 13–16 versioned provenance
+  fork scripts (`_v2`, `_subspace`, `_subspace_v2`) remain preserved verbatim
+  at annotated git tag `archive/vizdoom-r1-r16-provenance` (commit `055abf2`).

@@ -10,15 +10,12 @@ import pickle
 import sys
 import time
 
-os.environ.setdefault("JAX_PLATFORMS", "cuda")
-os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+if __name__ == "__main__":
+    os.environ.setdefault("JAX_PLATFORMS", "cuda")
+    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import jax
-
-jax.config.update("jax_enable_x64", True)
-jax.config.update("jax_default_matmul_precision", "highest")
-
 import cma
 import jax.numpy as jnp
 import numpy as np
@@ -28,6 +25,14 @@ from src.doom_reference_training import (
     make_reference_dream_engine,
     reference_start_pool,
 )
+
+
+def configure_reference_runtime():
+    """Configure FP64 and highest matmul precision for reference CLI runs."""
+    os.environ.setdefault("JAX_PLATFORMS", "cuda")
+    os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
+    jax.config.update("jax_enable_x64", True)
+    jax.config.update("jax_default_matmul_precision", "highest")
 
 
 def digest(path):
@@ -52,6 +57,7 @@ def save_policy(path, params, *, score, generation, temperature):
 
 
 def main():
+    configure_reference_runtime()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference-dir", required=True)
     parser.add_argument("--output", required=True)

@@ -6,11 +6,10 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 import jax
 import jax.numpy as jnp
 import cv2
-import os
 import argparse
 from src.vae import load_vae
 from src.controller import get_action_linear, get_action_mlp
-from src.config import get_config
+from src.config import get_config, resolve_checkpoint_dir
 from src.env_utils import make_env
 from tqdm import tqdm
 import multiprocessing
@@ -27,7 +26,9 @@ VIDEO_SCALE = 6
 
 
 def load_models(env_name, config, checkpoint_dir=None, controller_path=None):
-    checkpoint_dir = checkpoint_dir or os.path.join("checkpoints", env_name)
+    checkpoint_dir = resolve_checkpoint_dir(
+        env_name, checkpoint_dir, required_file="vae.eqx"
+    )
     vae_path = os.path.join(checkpoint_dir, "vae.eqx")
     rnn_path = os.path.join(checkpoint_dir, "rnn.eqx")
     controller_path = controller_path or os.path.join(
@@ -282,7 +283,12 @@ def main():
         "--seed", type=int, default=None, help="Fixed seed for reproducibility"
     )
     parser.add_argument(
-        "--debug", action="store_true", help="Enable verbose debug logging"
+        "--debug", action="store_true", help="Enable verbose debug logging and telemetry saving"
+    )
+    parser.add_argument(
+        "--save_telemetry",
+        action="store_true",
+        help="Save per-episode telemetry .npz files under telemetry/",
     )
     parser.add_argument(
         "--controller_type",
@@ -310,12 +316,15 @@ def main():
     num_workers = args.workers
 
     config = get_config(env_name)
+    resolved_checkpoint_dir = resolve_checkpoint_dir(
+        env_name, args.checkpoint_dir, required_file="vae.eqx"
+    )
 
     vae, rnn, controller_params, controller_type, hidden_size = load_models(
-        env_name, config, args.checkpoint_dir, args.controller
+        env_name, config, resolved_checkpoint_dir, args.controller
     )
     controller_path = args.controller or os.path.join(
-        args.checkpoint_dir or os.path.join("checkpoints", env_name),
+        resolved_checkpoint_dir,
         "controller_dream.npz",
     )
     with np.load(controller_path) as controller_data:
@@ -629,23 +638,24 @@ def main():
                 dones=np.array(done_seq),
             )
 
-        # Save Telemetry
-        telemetry_dir = os.path.join("telemetry", env_name)
-        if not os.path.exists(telemetry_dir):
-            os.makedirs(telemetry_dir, exist_ok=True)
+        # Save Telemetry (only when requested via --debug or --save_telemetry)
+        if args.debug or args.save_telemetry:
+            telemetry_dir = os.path.join("telemetry", env_name)
+            if not os.path.exists(telemetry_dir):
+                os.makedirs(telemetry_dir, exist_ok=True)
 
-        np.savez(
-            os.path.join(telemetry_dir, f"ep_{episode + 1}.npz"),
-            seed=seed,
-            actions=np.array(telemetry_data["actions"]),
-            rewards=np.array(telemetry_data["rewards"]),
-            z=np.array(telemetry_data["z"]),
-            h_norm=np.array(telemetry_data["h_norm"]),
-            surprise=np.array(telemetry_data["surprise"]),
-            r_pred=np.array(telemetry_data["r_pred"]),
-            death_score=np.array(telemetry_data["death_score"]),
-            terminated=np.array(telemetry_data["terminated"]),
-        )
+            np.savez(
+                os.path.join(telemetry_dir, f"ep_{episode + 1}.npz"),
+                seed=seed,
+                actions=np.array(telemetry_data["actions"]),
+                rewards=np.array(telemetry_data["rewards"]),
+                z=np.array(telemetry_data["z"]),
+                h_norm=np.array(telemetry_data["h_norm"]),
+                surprise=np.array(telemetry_data["surprise"]),
+                r_pred=np.array(telemetry_data["r_pred"]),
+                death_score=np.array(telemetry_data["death_score"]),
+                terminated=np.array(telemetry_data["terminated"]),
+            )
 
         # Save Video per episode
         if save_video and frames_combined:

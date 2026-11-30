@@ -1,4 +1,9 @@
-"""Train an isolated VAE experiment on an explicit, immutable episode split."""
+"""Train an isolated VAE experiment on an explicit, immutable episode split.
+
+For simple directory-chunked rollout training (e.g. CarRacing-v3 or quick
+pipeline smoke tests), see ``run_vae_training.py``. Programmatic callers may
+also import ``train_vae`` from this module or from ``src.vae_training``.
+"""
 
 import argparse
 import json
@@ -26,7 +31,10 @@ from src.vae_training import (
     restored_selection,
     save_bundle,
     train_step,
+    train_vae,
 )
+
+__all__ = ["main", "train_vae"]
 
 
 def main():

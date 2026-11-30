@@ -229,3 +229,67 @@ class BestCheckpoint:
     @property
     def should_stop(self):
         return bool(self.patience and self.stale >= self.patience)
+
+
+def train_vae(
+    images,
+    epochs=3,
+    batch_size=32,
+    latent_dim=32,
+    learning_rate=1e-4,
+    kl_tolerance=0.5,
+    seed=0,
+    architecture="current",
+):
+    """Train a VAE on an in-memory batch of (N, 3, 64, 64) or (N, 64, 64, 3) images."""
+    import optax
+
+    from src.vae import VAE
+
+    arr = np.asarray(images)
+    if arr.ndim != 4:
+        raise ValueError(f"Expected 4D image batch, got shape {arr.shape}")
+    if arr.shape[1:] == (3, 64, 64):
+        data = arr.astype(np.float32, copy=False)
+    elif arr.shape[1:] == (64, 64, 3):
+        data = arr.transpose(0, 3, 1, 2).astype(np.float32, copy=False)
+    else:
+        raise ValueError(
+            f"Expected images shaped (N, 3, 64, 64) or (N, 64, 64, 3), got {arr.shape}"
+        )
+    if arr.dtype == np.uint8:
+        data = data / 255.0
+    if len(data) == 0:
+        raise ValueError("Expected at least one image to train the VAE")
+    if epochs < 1 or batch_size < 1:
+        raise ValueError("epochs and batch_size must be positive")
+
+    key = jax.random.PRNGKey(seed)
+    key, init_key = jax.random.split(key)
+    model = VAE(latent_dim=latent_dim, key=init_key, architecture=architecture)
+    optimizer = optax.adam(learning_rate)
+    opt_state = optimizer.init(eqx.filter(model, eqx.is_array))
+    rng = np.random.default_rng(seed)
+
+    for _ in range(epochs):
+        perm = rng.permutation(len(data))
+        for start in range(0, len(data), batch_size):
+            selected = data[perm[start : start + batch_size]]
+            count = len(selected)
+            batch = np.zeros((batch_size, 3, 64, 64), dtype=np.float32)
+            batch[:count] = selected
+            weights = (np.arange(batch_size) < count).astype(np.float32)
+            key, step_key = jax.random.split(key)
+            model, opt_state, loss, _ = train_step(
+                model,
+                opt_state,
+                jnp.asarray(batch),
+                jnp.asarray(weights),
+                step_key,
+                optimizer,
+                kl_tolerance,
+            )
+            if not np.isfinite(float(loss)):
+                raise FloatingPointError("Nonfinite VAE training loss")
+
+    return model

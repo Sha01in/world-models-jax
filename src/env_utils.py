@@ -118,6 +118,7 @@ class VizDoomEnv(gym.Env):
 def make_env(env_name: str, render_mode=None):
     if "CarRacing" in env_name:
         env = gym.make(env_name, render_mode=render_mode)
+        env = gym.wrappers.ResizeObservation(env, (64, 64))
     elif "Doom" in env_name or "TakeCover" in env_name:
         # Use our custom wrapper
         env = VizDoomEnv(env_name, render_mode=render_mode)
