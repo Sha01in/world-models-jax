@@ -1185,14 +1185,15 @@ def _render_solved_gif(episode: dict[str, Any], out_path: Path, max_bytes: int =
     font_small = _load_pil_font(11, bold=False)
 
     def build_indices(stride: int) -> list[int]:
-        # Start at t=1 so frame 0 thumbnail already has a live 1-step RNN dream panel
+        # Start at t=1 so frame 0 thumbnail already has a live 1-step RNN dream panel,
+        # using a strictly uniform stride from start to finish for consistent pacing.
         start_t = 1 if total > 1 else 0
-        tail_start = max(start_t, total - 36)
-        head_idx = list(range(start_t, tail_start, stride))
-        tail_idx = list(range(tail_start, total))
-        return head_idx + tail_idx
+        idxs = list(range(start_t, total, stride))
+        if idxs and idxs[-1] != total - 1:
+            idxs.append(total - 1)
+        return idxs
 
-    stride = max(3, (total - 36) // 160) if total > 200 else 1
+    stride = max(4, total // 140) if total > 160 else 1
 
     while True:
         indices = build_indices(stride)
@@ -1262,11 +1263,9 @@ def _render_solved_gif(episode: dict[str, Any], out_path: Path, max_bytes: int =
 
             pil_frames.append(canvas.convert("P", palette=Image.Palette.ADAPTIVE, colors=128))
             if t == total - 1:
-                durations.append(1400)
-            elif t >= total - 12:
-                durations.append(85)
+                durations.append(1200)
             else:
-                durations.append(45)
+                durations.append(60)
 
         pil_frames[0].save(
             out_path,
